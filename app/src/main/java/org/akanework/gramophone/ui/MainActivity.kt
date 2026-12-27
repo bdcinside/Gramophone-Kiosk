@@ -319,18 +319,6 @@ class MainActivity : BaseActivity() {
                 updateKioskRepeatStatus()
             }
         }
-        findViewById<ImageButton>(R.id.kiosk_sort).setOnClickListener { anchor ->
-            val fragment = supportFragmentManager.fragments
-                .filterIsInstance<GeneralSubFragment>()
-                .lastOrNull { it.isVisible }
-            if (fragment?.showKioskAlbumSort(anchor) != true) {
-                val library = supportFragmentManager.findFragmentById(R.id.container)
-                    as? ViewPagerFragment
-                if (library?.showKioskSort(anchor) != true) {
-                    Toast.makeText(this, R.string.kiosk_sort_album_only, Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
         kioskBluetooth = findViewById(R.id.kiosk_bluetooth)
         findViewById<ImageButton>(R.id.kiosk_home).setOnClickListener {
             navigateToAlbumHome()
@@ -390,6 +378,20 @@ class MainActivity : BaseActivity() {
         updateKioskCurrentArtwork(getPlayer()?.currentMediaItem)
         updateKioskRepeatStatus()
         updateKioskBluetoothStatus()
+    }
+
+    fun showKioskSortFromMenu(anchor: View): Boolean {
+            val fragment = supportFragmentManager.fragments
+                .filterIsInstance<GeneralSubFragment>()
+                .lastOrNull { it.isVisible }
+            if (fragment?.showKioskAlbumSort(anchor) != true) {
+                val library = supportFragmentManager.findFragmentById(R.id.container)
+                    as? ViewPagerFragment
+                if (library?.showKioskSort(anchor) != true) {
+                    return false
+                }
+            }
+        return true
     }
 
     private fun updateKioskPlaybackStatus() {
