@@ -80,6 +80,7 @@ class ViewPagerFragment : BaseFragment(true) {
     private companion object {
         const val KIOSK_FOLDERS_MENU_ID = 0x70000012
         const val KIOSK_SORT_MENU_ID = 0x70000013
+        const val KIOSK_REPEAT_MENU_ID = 0x70000014
     }
 
     lateinit var appBarLayout: AppBarLayout
@@ -142,6 +143,12 @@ class ViewPagerFragment : BaseFragment(true) {
                 menu.add(0, BluetoothVolumeSettings.ADMIN_MENU_ID, 1, "🔊 Wiedergabelautstärke …")
                 menu.add(0, KIOSK_FOLDERS_MENU_ID, 2, "📁 Musikordner auswählen …")
                 menu.add(0, KIOSK_SORT_MENU_ID, 3, "↕ Sortierung / Reihenfolge …")
+                val repeatMode = (requireActivity() as MainActivity).currentKioskRepeatMode()
+                menu.add(0, KIOSK_REPEAT_MENU_ID, 4, when (repeatMode) {
+                    androidx.media3.common.Player.REPEAT_MODE_ALL -> "🔁 Wiederholung: alle Titel"
+                    androidx.media3.common.Player.REPEAT_MODE_ONE -> "🔂 Wiederholung: ein Titel"
+                    else -> "Wiederholung: aus"
+                })
                 setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         EmojiDisplay.ADMIN_MENU_ID -> {
@@ -152,6 +159,15 @@ class ViewPagerFragment : BaseFragment(true) {
                         }
                         BluetoothVolumeSettings.ADMIN_MENU_ID -> {
                             BluetoothVolumeDialog.show(requireContext())
+                            true
+                        }
+                        KIOSK_REPEAT_MENU_ID -> {
+                            val mode = (requireActivity() as MainActivity).cycleKioskRepeatMode()
+                            Toast.makeText(requireContext(), when (mode) {
+                                androidx.media3.common.Player.REPEAT_MODE_ALL -> "Alle Titel wiederholen"
+                                androidx.media3.common.Player.REPEAT_MODE_ONE -> "Einzelnen Titel wiederholen"
+                                else -> "Wiederholung aus"
+                            }, Toast.LENGTH_SHORT).show()
                             true
                         }
                         KIOSK_SORT_MENU_ID -> {
