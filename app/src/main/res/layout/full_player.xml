@@ -14,6 +14,7 @@
         android:layout_width="52dp"
         android:layout_height="52dp"
         android:layout_marginStart="24dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/rp_buttons"
         android:contentDescription="@string/expand_less"
         app:icon="@drawable/ic_expand_more"
@@ -21,12 +22,10 @@
         app:iconPadding="0dp"
         app:iconSize="28dp"
         app:iconTint="?attr/colorOnSurface"
-        app:layout_constraintBottom_toTopOf="@id/album_cover_frame"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.0"
         app:tooltipText="@string/expand_less" />
 
     <com.google.android.material.button.MaterialButton
@@ -52,6 +51,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/timer"
+        android:visibility="gone"
         android:layout_width="52dp"
         android:layout_height="52dp"
         android:background="@drawable/rp_buttons"
