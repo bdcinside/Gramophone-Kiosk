@@ -1,0 +1,3 @@
+Gramophone-Kiosk v9 build candidate
+Trigger date: 2026-12-27
+Changes: mini-player position, back arrow, seek display and typography.
