@@ -76,7 +76,85 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
         }
         holder.sortButton.visibility =
             if (adapter.sortType.value != Sorter.Type.None || adapter.canChangeLayout) View.VISIBLE else View.GONE
-        holder.sortButton.setOnClickListener { view ->
+        holder.sortButton.setOnClickListener { view -> showKioskSortMenu(view) }
+        holder.playAll.setOnClickListener {
+            if (adapter is SongAdapter) {
+                val controller = adapter.getActivity().getPlayer()
+                val songList = adapter.getSongList()
+                controller?.apply {
+                    setMediaItemsWithTitle(
+                        songList,
+                        title = runBlocking { adapter.queueTitle!!.first() },
+                        shuffleEnabled = false,
+                        repeatMode = REPEAT_MODE_OFF,
+                    )
+                    if (songList.isNotEmpty()) {
+                        prepare()
+                        play()
+                    }
+                }
+            } else if (adapter is AlbumAdapter) {
+                val list = adapter.getAlbumList()
+                val controller = adapter.getActivity().getPlayer()
+                controller?.apply {
+                    list.takeIf { it.isNotEmpty() }?.also { albums ->
+                        setMediaItemsWithTitle(
+                            albums.flatMap { it.songList },
+                            title = runBlocking { adapter.queueTitle.first() },
+                            shuffleEnabled = false,
+                            repeatMode = REPEAT_MODE_OFF,
+                        )
+                        prepare()
+                        play()
+                    } ?: setMediaItems(listOf())
+                }
+            }
+        }
+        holder.shuffleAll.setOnClickListener {
+            ShortcutManagerCompat.reportShortcutUsed(context, "shuffle_all")
+            if (adapter is SongAdapter) {
+                val songList = adapter.getSongList()
+                val controller = adapter.getActivity().getPlayer()
+                controller?.apply {
+                    setMediaItemsWithTitle(
+                        songList,
+                        title = runBlocking { adapter.queueTitle!!.first() },
+                        shuffleEnabled = true,
+                    )
+                    if (songList.isNotEmpty()) {
+                        prepare()
+                        play()
+                    }
+                }
+            } else if (adapter is AlbumAdapter) {
+                val list = adapter.getAlbumList()
+                val controller = adapter.getActivity().getPlayer()
+                controller?.apply {
+                    list.takeIf { it.isNotEmpty() }?.also { albums ->
+                        setMediaItemsWithTitle(
+                            albums.shuffled().flatMap { it.songList },
+                            title = context.getString(R.string.shuffled,
+                                    runBlocking { adapter.queueTitle.first() }),
+                            shuffleEnabled = false,
+                            repeatMode = REPEAT_MODE_OFF,
+                        )
+                        prepare()
+                        play()
+                    } ?: setMediaItems(listOf())
+                }
+            }
+        }
+        holder.jumpUp.visibility = if (jumpUpPos != null) View.VISIBLE else View.GONE
+        holder.jumpUp.setOnClickListener {
+            scrollToViewPosition(jumpUpPos!!())
+        }
+        holder.jumpDown.visibility = if (jumpDownPos != null) View.VISIBLE else View.GONE
+        holder.jumpDown.setOnClickListener {
+            scrollToViewPosition(jumpDownPos!!())
+        }
+    }
+
+    fun showKioskSortMenu(view: View) {
             val popupMenu = PopupMenu(context, view)
             popupMenu.inflate(R.menu.sort_menu)
             val buttonMap = mapOf(
@@ -198,82 +276,6 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
             }
             onSortButtonPressed(popupMenu)
             popupMenu.show()
-        }
-        holder.playAll.setOnClickListener {
-            if (adapter is SongAdapter) {
-                val controller = adapter.getActivity().getPlayer()
-                val songList = adapter.getSongList()
-                controller?.apply {
-                    setMediaItemsWithTitle(
-                        songList,
-                        title = runBlocking { adapter.queueTitle!!.first() },
-                        shuffleEnabled = false,
-                        repeatMode = REPEAT_MODE_OFF,
-                    )
-                    if (songList.isNotEmpty()) {
-                        prepare()
-                        play()
-                    }
-                }
-            } else if (adapter is AlbumAdapter) {
-                val list = adapter.getAlbumList()
-                val controller = adapter.getActivity().getPlayer()
-                controller?.apply {
-                    list.takeIf { it.isNotEmpty() }?.also { albums ->
-                        setMediaItemsWithTitle(
-                            albums.flatMap { it.songList },
-                            title = runBlocking { adapter.queueTitle.first() },
-                            shuffleEnabled = false,
-                            repeatMode = REPEAT_MODE_OFF,
-                        )
-                        prepare()
-                        play()
-                    } ?: setMediaItems(listOf())
-                }
-            }
-        }
-        holder.shuffleAll.setOnClickListener {
-            ShortcutManagerCompat.reportShortcutUsed(context, "shuffle_all")
-            if (adapter is SongAdapter) {
-                val songList = adapter.getSongList()
-                val controller = adapter.getActivity().getPlayer()
-                controller?.apply {
-                    setMediaItemsWithTitle(
-                        songList,
-                        title = runBlocking { adapter.queueTitle!!.first() },
-                        shuffleEnabled = true,
-                    )
-                    if (songList.isNotEmpty()) {
-                        prepare()
-                        play()
-                    }
-                }
-            } else if (adapter is AlbumAdapter) {
-                val list = adapter.getAlbumList()
-                val controller = adapter.getActivity().getPlayer()
-                controller?.apply {
-                    list.takeIf { it.isNotEmpty() }?.also { albums ->
-                        setMediaItemsWithTitle(
-                            albums.shuffled().flatMap { it.songList },
-                            title = context.getString(R.string.shuffled,
-                                    runBlocking { adapter.queueTitle.first() }),
-                            shuffleEnabled = false,
-                            repeatMode = REPEAT_MODE_OFF,
-                        )
-                        prepare()
-                        play()
-                    } ?: setMediaItems(listOf())
-                }
-            }
-        }
-        holder.jumpUp.visibility = if (jumpUpPos != null) View.VISIBLE else View.GONE
-        holder.jumpUp.setOnClickListener {
-            scrollToViewPosition(jumpUpPos!!())
-        }
-        holder.jumpDown.visibility = if (jumpDownPos != null) View.VISIBLE else View.GONE
-        holder.jumpDown.setOnClickListener {
-            scrollToViewPosition(jumpDownPos!!())
-        }
     }
 
     fun goToPlayingSong() {
