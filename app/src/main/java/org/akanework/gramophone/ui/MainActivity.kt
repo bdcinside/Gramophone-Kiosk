@@ -334,20 +334,23 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        // Edge-to-edge: reserve the *measured* toolbar, including system status-bar inset,
-        // for both navigation fragments and the sliding player.
+        // Reserve space at the BOTTOM for the toolbar. Keep the system navigation inset
+        // inside the toolbar, avoiding overlap with the gesture bar.
         ViewCompat.setOnApplyWindowInsetsListener(kioskTopBar) { view, insets ->
-            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            if (view.paddingTop != top) view.setPadding(view.paddingLeft, top, view.paddingRight, view.paddingBottom)
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            if (view.paddingBottom != bottom) {
+                view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, bottom)
+            }
             insets
         }
         kioskTopBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val requiredTop = kioskTopBar.height
+            val requiredBottom = kioskTopBar.height
             for (id in intArrayOf(R.id.container, R.id.player_layout)) {
                 val child = findViewById<View>(id)
                 val params = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
-                if (params.topMargin != requiredTop) {
-                    params.topMargin = requiredTop
+                if (params.bottomMargin != requiredBottom || params.topMargin != 0) {
+                    params.bottomMargin = requiredBottom
+                    params.topMargin = 0
                     child.layoutParams = params
                 }
             }
