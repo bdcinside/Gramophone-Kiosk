@@ -96,7 +96,7 @@ class PreviewBottomSheet(
                 isUserSeeking = false
                 updateSeekProgress()
             }
-        }
+        })
         // The entire mini-player opens the full player, except the draggable seek bar.
         setOnClickListener { activity.playerBottomSheet.open() }
         findViewById<android.view.View>(R.id.preview_album_frame)
