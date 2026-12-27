@@ -55,6 +55,20 @@ import uk.akane.libphonograph.items.Playlist
  * @author AkaneTan, nift4
  */
 class GeneralSubFragment : BaseFragment(true) {
+    private var kioskAlbumAdapter: SongAdapter? = null
+
+    /** Opens the original sorter from the fixed kiosk bar, only for album details. */
+    fun showKioskAlbumSort(anchor: View): Boolean {
+        val albumAdapter = kioskAlbumAdapter ?: return false
+        albumAdapter.decorAdapter.showKioskSortMenu(anchor)
+        return true
+    }
+
+    override fun onDestroyView() {
+        kioskAlbumAdapter = null
+        super.onDestroyView()
+    }
+
     companion object {
         private const val TAG = "GeneralSubFragment"
     }
@@ -180,6 +194,8 @@ class GeneralSubFragment : BaseFragment(true) {
                 rawOrderExposed = rawOrderExposed,
                 isSubFragment = itemType
             )
+
+        kioskAlbumAdapter = if (itemType == R.id.album) songAdapter else null
 
         recyclerView.enableEdgeToEdgePaddingListener()
         recyclerView.setAppBar(appBarLayout)
