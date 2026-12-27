@@ -342,7 +342,9 @@ class PlayerBottomSheet private constructor(
         // fullPlayer should extend into system bars AND display cutout. previewPlayer can't use
         // fitsSystemWindows because it doesn't want top padding from status bar.
         // We have to do it manually, duh.
-        previewPlayer.setPadding(myInsets.left, 0, myInsets.right, myInsets.bottom)
+        // The permanent bottom kiosk toolbar now owns the navigation-bar inset.
+        // Do not reserve it again inside the compact preview player.
+        previewPlayer.setPadding(myInsets.left, 0, myInsets.right, 0)
         // Let fullPlayer handle insets itself (and discard result as it's irrelevant to hierarchy)
         ViewCompat.dispatchApplyWindowInsets(fullPlayer, insets.clone())
         // Same for lyrics view
