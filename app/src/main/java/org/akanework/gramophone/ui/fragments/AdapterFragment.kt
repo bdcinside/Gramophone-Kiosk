@@ -94,6 +94,14 @@ class AdapterFragment : BaseFragment(null) {
         super.onDestroyView()
     }
 
+    /** Open Gramophone's existing sorting controls from the permanent kiosk bar. */
+    fun showKioskSort(anchor: View): Boolean {
+        if (!::adapter.isInitialized) return false
+        (adapter as? org.akanework.gramophone.ui.adapters.BaseAdapter<*>)
+            ?.decorAdapter?.showKioskSortMenu(anchor) ?: return false
+        return true
+    }
+
     fun onTabReselected() {
         adapter.onTabReselected()
     }

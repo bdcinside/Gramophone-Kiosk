@@ -230,8 +230,14 @@ class SongAdapter(
             setMediaItemsSeamlessly(songList, position, title)
             prepare()
             play()
-            if (currentItem?.mediaId == songList[position].mediaId && fragment !is SearchFragment) {
-                mainActivity.playerBottomSheet.open()
+            // Explicitly selecting a title in an album always opens its large player.
+            // Post after the media-item change so the sheet can first become collapsed.
+            if (isSubFragment == R.id.album ||
+                (currentItem?.mediaId == songList[position].mediaId && fragment !is SearchFragment)
+            ) {
+                mainActivity.playerBottomSheet.postDelayed({
+                    mainActivity.playerBottomSheet.open()
+                }, 180L)
             }
         }
     }

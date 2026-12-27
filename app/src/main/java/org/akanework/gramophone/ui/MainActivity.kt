@@ -77,6 +77,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.Log
 import androidx.media3.session.DefaultMediaNotificationProvider
 import coil3.imageLoader
+import coil3.load
+import coil3.dispose
+import coil3.request.error
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -150,7 +153,6 @@ class MainActivity : BaseActivity() {
     // Persistent controls sit on top of all navigation fragments and the full player.
     private lateinit var kioskTopBar: View
     private lateinit var kioskPlayPause: ImageButton
-    private lateinit var kioskRepeat: ImageButton
     private lateinit var kioskBluetooth: ImageView
     private val kioskAudioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val kioskDeviceCallback = object : AudioDeviceCallback() {
@@ -297,28 +299,15 @@ class MainActivity : BaseActivity() {
     private fun configureKioskTopBar() {
         kioskTopBar = findViewById(R.id.kiosk_top_bar)
         kioskPlayPause = findViewById(R.id.kiosk_play_pause)
-        kioskRepeat = findViewById(R.id.kiosk_repeat)
-        kioskRepeat.setOnClickListener {
-            getPlayer()?.let { player ->
-                player.repeatMode = when (player.repeatMode) {
-                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-                    else -> Player.REPEAT_MODE_OFF
-                }
-                updateKioskRepeatStatus()
-            }
-        }
-        findViewById<ImageButton>(R.id.kiosk_sort).setOnClickListener { anchor ->
-            val fragment = supportFragmentManager.fragments
-                .filterIsInstance<GeneralSubFragment>()
-                .lastOrNull { it.isVisible }
-            if (fragment?.showKioskAlbumSort(anchor) != true) {
-                Toast.makeText(this, R.string.kiosk_sort_album_only, Toast.LENGTH_SHORT).show()
-            }
-        }
         kioskBluetooth = findViewById(R.id.kiosk_bluetooth)
         findViewById<ImageButton>(R.id.kiosk_home).setOnClickListener {
-            navigateToAlbumHome()
+            when {
+                playerBottomSheet.visibleAndExpanded ->
+                    playerBottomSheet.fullPlayer.minimize?.invoke()
+                supportFragmentManager.backStackEntryCount > 0 ->
+                    supportFragmentManager.popBackStack()
+                else -> navigateToAlbumHome()
+            }
         }
         kioskPlayPause.setOnClickListener {
             getPlayer()?.let { player ->
@@ -334,22 +323,28 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        // Edge-to-edge: reserve the *measured* toolbar, including system status-bar inset,
-        // for both navigation fragments and the sliding player.
+        // Reserve space at the BOTTOM for the toolbar. Keep the system navigation inset
+        // inside the toolbar, avoiding overlap with the gesture bar.
         ViewCompat.setOnApplyWindowInsetsListener(kioskTopBar) { view, insets ->
-            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            if (view.paddingTop != top) view.setPadding(view.paddingLeft, top, view.paddingRight, view.paddingBottom)
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            if (view.paddingBottom != bottom) {
+                view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, bottom)
+            }
             insets
         }
         kioskTopBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            val requiredTop = kioskTopBar.height
-            for (id in intArrayOf(R.id.container, R.id.player_layout)) {
-                val child = findViewById<View>(id)
-                val params = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
-                if (params.topMargin != requiredTop) {
-                    params.topMargin = requiredTop
-                    child.layoutParams = params
-                }
+            val requiredBottom = kioskTopBar.height
+            // The navigation fragments stay above the toolbar. BottomSheetBehavior
+            // ignores layout margins when computing its collapsed screen position;
+            // the sheet reserves the toolbar height inside its own preview instead.
+            val child = findViewById<View>(R.id.container)
+            val params = child.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null && params.bottomMargin != requiredBottom) {
+                params.bottomMargin = requiredBottom
+                child.layoutParams = params
+            }
+            if (::playerBottomSheet.isInitialized) {
+                playerBottomSheet.refreshKioskBottomBarSpacing()
             }
         }
         ViewCompat.requestApplyInsets(kioskTopBar)
@@ -359,15 +354,29 @@ class MainActivity : BaseActivity() {
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) = updateKioskPlaybackStatus()
                 override fun onPlaybackStateChanged(playbackState: Int) = updateKioskPlaybackStatus()
-                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updateKioskPlaybackStatus()
-                override fun onRepeatModeChanged(repeatMode: Int) = updateKioskRepeatStatus()
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    updateKioskPlaybackStatus()
+                }
             }
         ) {
             updateKioskPlaybackStatus()
         }
         updateKioskPlaybackStatus()
-        updateKioskRepeatStatus()
         updateKioskBluetoothStatus()
+    }
+
+    fun showKioskSortFromMenu(anchor: View): Boolean {
+            val fragment = supportFragmentManager.fragments
+                .filterIsInstance<GeneralSubFragment>()
+                .lastOrNull { it.isVisible }
+            if (fragment?.showKioskAlbumSort(anchor) != true) {
+                val library = supportFragmentManager.findFragmentById(R.id.container)
+                    as? ViewPagerFragment
+                if (library?.showKioskSort(anchor) != true) {
+                    return false
+                }
+            }
+        return true
     }
 
     private fun updateKioskPlaybackStatus() {
@@ -386,22 +395,19 @@ class MainActivity : BaseActivity() {
         kioskPlayPause.isEnabled = true
     }
 
-    private fun updateKioskRepeatStatus() {
-        if (!::kioskRepeat.isInitialized) return
-        val mode = getPlayer()?.repeatMode ?: Player.REPEAT_MODE_OFF
-        kioskRepeat.setImageResource(
-            if (mode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat
-        )
-        kioskRepeat.imageTintList = ColorStateList.valueOf(
-            if (mode == Player.REPEAT_MODE_OFF) Color.rgb(105, 105, 105)
-            else Color.rgb(0, 110, 150)
-        )
-        kioskRepeat.contentDescription = getString(when (mode) {
-            Player.REPEAT_MODE_ALL -> R.string.kiosk_repeat_all
-            Player.REPEAT_MODE_ONE -> R.string.kiosk_repeat_one
-            else -> R.string.kiosk_repeat_off
-        })
+    /** Cycle repeat mode from the PIN-protected administration menu. */
+    fun cycleKioskRepeatMode(): Int {
+        val player = getPlayer() ?: return Player.REPEAT_MODE_OFF
+        player.repeatMode = when (player.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+        return player.repeatMode
     }
+
+    fun currentKioskRepeatMode(): Int =
+        getPlayer()?.repeatMode ?: Player.REPEAT_MODE_OFF
 
     private fun updateKioskBluetoothStatus() {
         if (!::kioskBluetooth.isInitialized) return
@@ -414,6 +420,10 @@ class MainActivity : BaseActivity() {
                     (it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
                      it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
         }
+        kioskBluetooth.setImageResource(
+            if (connected) R.drawable.ic_kiosk_bluetooth_connected
+            else R.drawable.ic_kiosk_bluetooth
+        )
         kioskBluetooth.imageTintList = ColorStateList.valueOf(
             if (connected) Color.rgb(32, 155, 79) else Color.rgb(211, 47, 47)
         )

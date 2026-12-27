@@ -158,7 +158,7 @@ class PlayerBottomSheet private constructor(
                 BottomSheetBehavior.STATE_EXPANDED -> {
                     previewPlayer.visibility = GONE
                     fullPlayer.visibilityDueToBottomSheet = VISIBLE
-                    // TODO: uncomment fragmentContainer.visibility = INVISIBLE
+                    fragmentContainer.visibility = INVISIBLE
                     lyricsFrame.visibility = VISIBLE
                     previewPlayer.alpha = 0f
                     fullPlayer.alpha = 1f
@@ -169,7 +169,7 @@ class PlayerBottomSheet private constructor(
                  BottomSheetBehavior.STATE_HALF_EXPANDED -> {
                     previewPlayer.visibility = GONE
                     fullPlayer.visibilityDueToBottomSheet = VISIBLE
-                    fragmentContainer.visibility = VISIBLE
+                    fragmentContainer.visibility = INVISIBLE
                     lyricsFrame.visibility = VISIBLE
                     previewPlayer.alpha = 0f
                     fullPlayer.alpha = 1f
@@ -304,6 +304,16 @@ class PlayerBottomSheet private constructor(
         onStop(lifecycleOwner)
     }
 
+    /** Recalculate the collapsed player whenever the permanent navigation bar changes size. */
+    fun refreshKioskBottomBarSpacing() {
+        val bottom = activity.findViewById<View>(R.id.kiosk_top_bar)?.height ?: 0
+        if (previewPlayer.paddingBottom != bottom) {
+            previewPlayer.setPadding(previewPlayer.paddingLeft, 0, previewPlayer.paddingRight, bottom)
+        }
+        updatePeekHeight()
+        dispatchBottomSheetInsets()
+    }
+
     private fun updatePeekHeight() {
         previewPlayer.measure(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
@@ -342,7 +352,18 @@ class PlayerBottomSheet private constructor(
         // fullPlayer should extend into system bars AND display cutout. previewPlayer can't use
         // fitsSystemWindows because it doesn't want top padding from status bar.
         // We have to do it manually, duh.
-        previewPlayer.setPadding(myInsets.left, 0, myInsets.right, myInsets.bottom)
+        // The permanent bottom kiosk toolbar now owns the navigation-bar inset.
+        // Do not reserve it again inside the compact preview player.
+        // CoordinatorLayout's BottomSheetBehavior positions the collapsed edge against
+        // the SCREEN, not the toolbar's layout margin. Reserve the toolbar height
+        // INSIDE the preview so cover, titles and scrubber stay fully above it.
+        val toolbarHeight = activity.findViewById<View>(R.id.kiosk_top_bar)?.height ?: 0
+        if (previewPlayer.paddingLeft != myInsets.left ||
+            previewPlayer.paddingRight != myInsets.right ||
+            previewPlayer.paddingBottom != toolbarHeight
+        ) {
+            previewPlayer.setPadding(myInsets.left, 0, myInsets.right, toolbarHeight)
+        }
         // Let fullPlayer handle insets itself (and discard result as it's irrelevant to hierarchy)
         ViewCompat.dispatchApplyWindowInsets(fullPlayer, insets.clone())
         // Same for lyrics view

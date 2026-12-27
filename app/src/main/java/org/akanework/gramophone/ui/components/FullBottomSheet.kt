@@ -1343,6 +1343,15 @@ class FullBottomSheet
 
         currentJob = null
         postOnAnimation {
+            // The compact player uses the SAME content-derived Material palette as
+            // this full player. No second artwork extraction or divergent colors.
+            (parent as? ViewGroup)?.findViewById<PreviewBottomSheet>(R.id.preview_player)
+                ?.applyAlbumColors(
+                    backgroundProcessedColor,
+                    colorPrimary,
+                    colorSecondary,
+                    colorContrastFainted
+                )
             setBackgroundColor(backgroundProcessedColor)
             bottomSheetFullLyricView.setBackgroundColor(backgroundProcessedColor)
             bottomSheetFullTitle.setTextColor(
