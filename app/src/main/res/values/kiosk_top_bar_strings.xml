@@ -12,4 +12,5 @@
     <string name="kiosk_music_folders">Musikordner auswählen</string>
     <string name="kiosk_music_folders_summary">Mehrere Ordner anhaken; ohne Auswahl werden alle gefundenen Audiodateien angezeigt.</string>
     <string name="kiosk_seek">Wiedergabeposition einstellen</string>
+    <string name="kiosk_open_current_song">Aktuellen Titel groß anzeigen</string>
 </resources>
