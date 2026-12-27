@@ -5,9 +5,10 @@ on:
   push:
     branches:
       - feature/kiosk-v9-bottom-mini-seek-20261227
+    # Build only when a release-candidate marker is explicitly committed.
+    # Normal code edits are deliberately NOT build triggers.
     paths:
-      - 'app/**'
-      - '.github/workflows/build-custom-gramophone.yml'
+      - '.github/kiosk-build-trigger.txt'
 
 # Only the latest commit should produce an APK; older runs are superseded.
 concurrency:
