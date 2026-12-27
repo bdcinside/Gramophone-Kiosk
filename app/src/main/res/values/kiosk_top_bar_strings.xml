@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kiosk_home">Zurück zu Alben</string>
+    <string name="kiosk_play">Wiedergabe starten</string>
+    <string name="kiosk_pause">Wiedergabe pausieren</string>
+    <string name="kiosk_bluetooth_on">Bluetooth-Audiogerät verbunden</string>
+    <string name="kiosk_bluetooth_off">Kein Bluetooth-Audiogerät verbunden</string>
+</resources>
