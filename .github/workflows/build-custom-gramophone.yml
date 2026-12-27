@@ -42,9 +42,27 @@ jobs:
         run: printf 'releaseType=SelfBuilt\nappIdOverride=org.akanework.gramophone.kiosk\n' > package.properties
 
       - name: Compile Android kiosk app
+        shell: bash
         run: |
           chmod +x ./gradlew
-          ./gradlew :app:assembleKiosk --no-daemon --stacktrace
+          # Maven Central/Gradle Plugin Portal occasionally return HTTP 429 on cold runners.
+          # Retry only temporary network/rate-limit failures, never Kotlin/compiler errors.
+          for attempt in 1 2 3; do
+            echo "Build attempt ${attempt}/3"
+            if ./gradlew :app:assembleKiosk --no-daemon --stacktrace 2>&1 | tee build-attempt.log; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests|Connection reset|Read timed out|502 Bad Gateway|503 Service Unavailable' build-attempt.log; then
+              echo "Non-transient build failure; aborting without retry"
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "All attempts exhausted"
+              exit 1
+            fi
+            echo "Temporary dependency download failure; retrying after backoff"
+            sleep $((attempt * 60))
+          done
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
