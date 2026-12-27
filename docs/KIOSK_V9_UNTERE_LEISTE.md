@@ -12,13 +12,13 @@ Die bisherige feste Bedienleiste oben verschwindet nach unten. Direkt über ihr 
 
 ### Untere Hauptleiste
 
-**Home · Play/Pause · Wiederholen · Sortieren · Bluetooth**
+**Home · Play/Pause · Wiederholen · Bluetooth**
 
 - Home führt zur obersten Albumübersicht; ein laufender Titel läuft weiter.
 - Play/Pause bleibt **rot**, wenn nicht gespielt wird, und **grün**, wenn Musik läuft.
 - Bluetooth bleibt **rot** bei keinem verbundenen Bluetooth-Audiogerät und **grün** bei Verbindung.
 - Wiederholmodus schaltet Aus → Alle → Ein Titel → Aus. Die beiden Wiederholicons sind die vorhandenen Gramophone-Ressourcen `ic_repeat` und `ic_repeat_one`.
-- Sortieren öffnet die vorhandenen Sortieroptionen für ein geöffnetes Album **oder für die aktive Bibliotheks-Registerkarte**.
+- **Sortieren / Reihenfolge** liegt statt in der unteren Leiste im PIN-geschützten Administrationsmenü (fünf Tipps auf „Gramophone“). Dort wird die vorhandene Sortierauswahl für die aktive Bibliotheks-Registerkarte angeboten. Die Sortierfunktion selbst bleibt erhalten.
 - Die Leiste berücksichtigt den unteren Android-Navigationsbereich.
 
 ### Kompakter Mini-Player
@@ -51,7 +51,7 @@ Die bisherige feste Bedienleiste oben verschwindet nach unten. Direkt über ihr 
 
 | Datei | Aufgabe |
 | --- | --- |
-| `ui/MainActivity.kt` | Untere Positionierung, Reservierung der Leistenhöhe und Sortieraktion auf aktiver Registerkarte. |
+| `ui/MainActivity.kt` | Untere Positionierung, Reservierung der Leistenhöhe und Bereitstellung der Sortieraktion für das Administrationsmenü. |
 | `res/layout/activity_main.xml` | Dauerhafte Leiste am unteren statt oberen Rand. |
 | `res/layout/preview_player.xml` | Mini-Player-Layout mit Cover, Titel, Interpret und SeekBar. |
 | `ui/components/PreviewBottomSheet.kt` | Aktuelle Position lesen, zeitgesteuert aktualisieren, per Finger spulen, große Ansicht öffnen. |
@@ -83,3 +83,7 @@ Die bisherige feste Bedienleiste oben verschwindet nach unten. Direkt über ihr 
 - [ ] Portrait/Querformat, Start mit leerer Wiedergabeliste und App-Wiederaufnahme sind stabil.
 
 **Status:** Implementierung in der Feature-Branch gespeichert; kein vollständiger Android-Build und kein Gerätetest durch diesen Schritt bestätigt. Vor einer Übernahme in `beta` alle Testpunkte abnehmen.
+
+## Nachträgliche Vereinfachung
+
+Auf Nutzerwunsch wurde das Sortiersymbol aus der unteren Leiste entfernt und als Eintrag „↕ Sortierung / Reihenfolge …“ in das PIN-geschützte Administrationsmenü verlagert. So bleiben unten nur Home, Play/Pause, Repeat, Bluetooth sowie das kleine anklickbare Cover des laufenden Titels. Diese Änderung betrifft die Oberfläche, nicht die gespeicherte Reihenfolge oder die Musikdateien.
