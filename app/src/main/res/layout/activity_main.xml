@@ -48,6 +48,7 @@
 
         <ImageButton
             android:id="@+id/kiosk_home"
+            android:tint="?attr/colorOnSurface"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:background="?attr/selectableItemBackgroundBorderless"
