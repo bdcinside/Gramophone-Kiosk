@@ -9,6 +9,11 @@ on:
       - 'app/**'
       - '.github/workflows/build-custom-gramophone.yml'
 
+# Only the latest commit should produce an APK; older runs are superseded.
+concurrency:
+  group: gramophone-kiosk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
