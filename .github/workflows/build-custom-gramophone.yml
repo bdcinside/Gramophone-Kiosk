@@ -2,6 +2,12 @@ name: Build custom Gramophone APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/kiosk-v9-bottom-mini-seek-20261227
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-custom-gramophone.yml'
 
 permissions:
   contents: read
