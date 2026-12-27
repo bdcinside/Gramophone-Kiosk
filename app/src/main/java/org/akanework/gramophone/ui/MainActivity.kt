@@ -313,7 +313,11 @@ class MainActivity : BaseActivity() {
                 .filterIsInstance<GeneralSubFragment>()
                 .lastOrNull { it.isVisible }
             if (fragment?.showKioskAlbumSort(anchor) != true) {
-                Toast.makeText(this, R.string.kiosk_sort_album_only, Toast.LENGTH_SHORT).show()
+                val library = supportFragmentManager.findFragmentById(R.id.container)
+                    as? ViewPagerFragment
+                if (library?.showKioskSort(anchor) != true) {
+                    Toast.makeText(this, R.string.kiosk_sort_album_only, Toast.LENGTH_SHORT).show()
+                }
             }
         }
         kioskBluetooth = findViewById(R.id.kiosk_bluetooth)
