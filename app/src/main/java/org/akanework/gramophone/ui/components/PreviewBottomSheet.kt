@@ -18,6 +18,7 @@
 package org.akanework.gramophone.ui.components
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.os.Handler
 import android.os.Looper
@@ -55,6 +56,7 @@ class PreviewBottomSheet(
     private val bottomSheetPreviewTitle: TextView
     private val bottomSheetPreviewSubtitle: TextView
     private val seekBar: SeekBar
+    private val waveDrawable = SquigglyProgress()
     private val progressHandler = Handler(Looper.getMainLooper())
     private var isUserSeeking = false
     private val progressTicker = object : Runnable {
@@ -79,17 +81,18 @@ class PreviewBottomSheet(
         seekBar = findViewById(R.id.preview_seek)
         // Use the same squiggly progress rendering as Gramophone's full player.
         // Retain a standard SeekBar so dragging continues to seek within the track.
-        seekBar.progressDrawable = SquigglyProgress().apply {
+        seekBar.progressDrawable = waveDrawable.apply {
             waveLength = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_wavelength).toFloat()
             lineAmplitude = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_amplitude).toFloat()
             phaseSpeed = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_phase).toFloat()
             strokeWidth = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_stroke_width).toFloat()
             transitionEnabled = true
-            animate = false
+            animate = false // Playback listener enables the wave while music is playing.
         }
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onStartTrackingTouch(bar: SeekBar) {
                 isUserSeeking = true
+                waveDrawable.animate = false
                 // The SeekBar consumes the gesture, so scrubbing does not expand the player.
             }
 
@@ -104,6 +107,7 @@ class PreviewBottomSheet(
                     player.seekTo(duration * bar.progress / bar.max.coerceAtLeast(1))
                 }
                 isUserSeeking = false
+                waveDrawable.animate = instance?.isPlaying == true
                 updateSeekProgress()
             }
         })
@@ -134,7 +138,21 @@ class PreviewBottomSheet(
         super.onDetachedFromWindow()
     }
 
+    /** Keep the mini-player's colors exactly in sync with the large player's album palette. */
+    fun applyAlbumColors(backgroundColor: Int, titleColor: Int, subtitleColor: Int, inactiveColor: Int) {
+        setBackgroundColor(backgroundColor)
+        bottomSheetPreviewTitle.setTextColor(titleColor)
+        bottomSheetPreviewSubtitle.setTextColor(subtitleColor)
+        seekBar.progressTintList = ColorStateList.valueOf(titleColor)
+        seekBar.thumbTintList = ColorStateList.valueOf(titleColor)
+        waveDrawable.setTint(titleColor)
+        // The drawable internally uses a faded rendition of its main tint for the unplayed part.
+        // Set the SeekBar track tint as a fallback for older Android rendering paths.
+        seekBar.progressBackgroundTintList = ColorStateList.valueOf(inactiveColor)
+    }
+
     private fun updateSeekProgress() {
+        waveDrawable.animate = !isUserSeeking && instance?.isPlaying == true
         if (isUserSeeking) return
         val player = instance
         val duration = player?.duration ?: 0L
