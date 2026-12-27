@@ -334,14 +334,17 @@ class MainActivity : BaseActivity() {
         }
         kioskTopBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val requiredBottom = kioskTopBar.height
-            for (id in intArrayOf(R.id.container, R.id.player_layout)) {
-                val child = findViewById<View>(id)
-                val params = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
-                if (params.bottomMargin != requiredBottom || params.topMargin != 0) {
-                    params.bottomMargin = requiredBottom
-                    params.topMargin = 0
-                    child.layoutParams = params
-                }
+            // The navigation fragments stay above the toolbar. BottomSheetBehavior
+            // ignores layout margins when computing its collapsed screen position;
+            // the sheet reserves the toolbar height inside its own preview instead.
+            val child = findViewById<View>(R.id.container)
+            val params = child.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null && params.bottomMargin != requiredBottom) {
+                params.bottomMargin = requiredBottom
+                child.layoutParams = params
+            }
+            if (::playerBottomSheet.isInitialized) {
+                playerBottomSheet.refreshKioskBottomBarSpacing()
             }
         }
         ViewCompat.requestApplyInsets(kioskTopBar)
