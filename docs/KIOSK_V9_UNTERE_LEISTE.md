@@ -91,3 +91,15 @@ Auf Nutzerwunsch wurde das Sortiersymbol aus der unteren Leiste entfernt und als
 ## Finale Reihenfolge der unteren Leiste
 
 **Home → Cover des aktuellen Titels → Play/Pause → Bluetooth.** Es gibt nur diese vier Elemente, keine Repeat- oder Sortier-Schaltfläche am unteren Bildschirmrand. Das Cover öffnet bei Antippen den großen Player; es wird bei leerer Wiedergabeliste ausgeblendet. Sortieren und Wiederholen bleiben im PIN-geschützten Administrationsmenü verfügbar. Die Farblogik für Play und Bluetooth bleibt rot/grün.
+
+
+## Weitere UI-Korrekturen (27.12.2026)
+
+- Einschlaftimer-Schaltfläche im großen Player ausblenden; die Bedienung ist nicht Bestandteil des Kinder-Kiosk-Konzepts.
+- Der Zurück-/Einklapp-Pfeil in der großen Playeransicht ist fest am oberen Rand verankert; das große Albumcover wird unterhalb davon positioniert, damit die Elemente nicht übereinanderliegen.
+- Die untere Hauptleiste erhält eine **Mindesthöhe von 112 dp** (vorher 56 dp).
+- Reihenfolge unverändert **Home – Cover – Play/Pause – Bluetooth**.
+- Die anklickbare Cover-Vorschau ist **56 × 56 dp**, also halb so hoch wie der 112-dp-Balken, und wird über flexible Abstände im freien Platz zwischen Home und Play/Pause zentriert.
+- Durch Tippen auf das Cover wird weiterhin die große Playeransicht geöffnet; der laufende Titel und die Musikposition bleiben erhalten.
+
+Vor Freigabe auf dem Xiaomi Mi Max 3 prüfen: kein Überlappen von Pfeil und großem Cover, keine abgeschnittenen Steuerflächen bei 112-dp-Leiste, kein sichtbarer Einschlaftimer und Cover-Tap öffnet die große Ansicht.
