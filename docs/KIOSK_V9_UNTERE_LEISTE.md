@@ -103,3 +103,20 @@ Auf Nutzerwunsch wurde das Sortiersymbol aus der unteren Leiste entfernt und als
 - Durch Tippen auf das Cover wird weiterhin die große Playeransicht geöffnet; der laufende Titel und die Musikposition bleiben erhalten.
 
 Vor Freigabe auf dem Xiaomi Mi Max 3 prüfen: kein Überlappen von Pfeil und großem Cover, keine abgeschnittenen Steuerflächen bei 112-dp-Leiste, kein sichtbarer Einschlaftimer und Cover-Tap öffnet die große Ansicht.
+
+
+## Startkonfiguration für die nächste Version (27.12.2026)
+
+- **Nur die Albumseite:** Die Kiosk-Bibliothek enthält ausschließlich `Albums`, immer an Position 0. Songs, Dateien, Ordner, Interpreten, Playlists und die anderen Bibliotheks-Tabs sind nicht als eigenständige Seiten erreichbar. Innerhalb eines Albums können Titel weiterhin ausgewählt und abgespielt werden.
+- **Bluetooth-Lautstärke:** Android-Medienlautstärke über Bluetooth standardmäßig **aktiviert und auf 85 % der System-Lautstärkestufen begrenzt**.
+- **Gerätelautsprecher:** Android-Medienlautstärke am eingebauten Lautsprecher standardmäßig **aktiviert und auf 50 % der System-Lautstärkestufen begrenzt**.
+- Diese Werte sind **Factory-Defaults für Neuinstallationen**. Im bestehenden PIN-Menü gespeicherte andere Grenzwerte bleiben bestehen; eine App-Aktualisierung überschreibt sie nicht. Die zusätzliche Bluetooth-Signalabsenkung bleibt standardmäßig deaktiviert.
+- Prozentwerte sind **keine gemessenen Dezibel- oder Gehörschutzgrenzen**. Bluetooth-Geräte können zusätzlich eine eigene Lautstärkeeinstellung haben.
+
+Abnahme:
+- [ ] Frisch installiert startet die App direkt in der Albumübersicht ohne andere Bibliotheks-Tabs.
+- [ ] Alben öffnen und Titel abspielen funktioniert weiterhin.
+- [ ] Unter PIN → Wiedergabelautstärke stehen Bluetooth 85 % und Gerätelautsprecher 50 % jeweils aktiv.
+- [ ] Bestehende Benutzerwerte bleiben bei App-Upgrade erhalten.
+- [ ] Hardware-Lautstärketasten werden auf beiden Ausgaberouten begrenzt.
+- [ ] Keine APK ohne ausdrückliche Nutzerfreigabe bauen.
