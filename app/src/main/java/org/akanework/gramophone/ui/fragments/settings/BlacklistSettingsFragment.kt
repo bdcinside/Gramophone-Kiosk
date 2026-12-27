@@ -89,6 +89,10 @@ class BlacklistSettingsActivity : BaseActivity() {
                 }
             }
         }.attach()
+        if (intent.getBooleanExtra("kiosk_start_whitelist", false)) {
+            topAppBar.title = getString(R.string.kiosk_music_folders)
+            viewPager2.setCurrentItem(1, false)
+        }
     }
 }
 

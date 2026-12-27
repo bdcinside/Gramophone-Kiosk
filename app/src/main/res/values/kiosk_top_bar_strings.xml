@@ -5,4 +5,10 @@
     <string name="kiosk_pause">Wiedergabe pausieren</string>
     <string name="kiosk_bluetooth_on">Bluetooth-Audiogerät verbunden</string>
     <string name="kiosk_bluetooth_off">Kein Bluetooth-Audiogerät verbunden</string>
+    <string name="kiosk_repeat_off">Wiederholung aus</string>
+    <string name="kiosk_repeat_all">Alle Titel wiederholen</string>
+    <string name="kiosk_repeat_one">Diesen Titel wiederholen</string>
+    <string name="kiosk_sort_album_only">Zum Sortieren bitte ein Album öffnen</string>
+    <string name="kiosk_music_folders">Musikordner auswählen</string>
+    <string name="kiosk_music_folders_summary">Mehrere Ordner anhaken; ohne Auswahl werden alle gefundenen Audiodateien angezeigt.</string>
 </resources>

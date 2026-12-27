@@ -56,6 +56,7 @@ import org.akanework.gramophone.custom.HiddenAdminGate
 import org.akanework.gramophone.custom.EmojiDisplay
 import org.akanework.gramophone.custom.BluetoothVolumeSettings
 import org.akanework.gramophone.custom.BluetoothVolumeDialog
+import org.akanework.gramophone.ui.fragments.settings.BlacklistSettingsActivity
 import org.akanework.gramophone.logic.clone
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
 import org.akanework.gramophone.logic.needsManualSnackBarInset
@@ -76,6 +77,10 @@ import org.nift4.mediastorecompat.MediaStoreCompat
  * @author AkaneTan
  */
 class ViewPagerFragment : BaseFragment(true) {
+    private companion object {
+        const val KIOSK_FOLDERS_MENU_ID = 0x70000012
+    }
+
     lateinit var appBarLayout: AppBarLayout
         private set
     val recycledViewPool = RecyclerView.RecycledViewPool()
@@ -125,6 +130,7 @@ class ViewPagerFragment : BaseFragment(true) {
                     isChecked = EmojiDisplay.isEnabled(requireContext())
                 }
                 menu.add(0, BluetoothVolumeSettings.ADMIN_MENU_ID, 1, "🔊 Wiedergabelautstärke …")
+                menu.add(0, KIOSK_FOLDERS_MENU_ID, 2, "📁 Musikordner auswählen …")
                 setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         EmojiDisplay.ADMIN_MENU_ID -> {
@@ -135,6 +141,11 @@ class ViewPagerFragment : BaseFragment(true) {
                         }
                         BluetoothVolumeSettings.ADMIN_MENU_ID -> {
                             BluetoothVolumeDialog.show(requireContext())
+                            true
+                        }
+                        KIOSK_FOLDERS_MENU_ID -> {
+                            startActivity(Intent(requireContext(), BlacklistSettingsActivity::class.java)
+                                .putExtra("kiosk_start_whitelist", true))
                             true
                         }
                         else -> handleHomeMenuItemClick(item)

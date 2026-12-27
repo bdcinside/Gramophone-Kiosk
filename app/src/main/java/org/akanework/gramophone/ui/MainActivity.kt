@@ -150,6 +150,7 @@ class MainActivity : BaseActivity() {
     // Persistent controls sit on top of all navigation fragments and the full player.
     private lateinit var kioskTopBar: View
     private lateinit var kioskPlayPause: ImageButton
+    private lateinit var kioskRepeat: ImageButton
     private lateinit var kioskBluetooth: ImageView
     private val kioskAudioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val kioskDeviceCallback = object : AudioDeviceCallback() {
@@ -296,6 +297,25 @@ class MainActivity : BaseActivity() {
     private fun configureKioskTopBar() {
         kioskTopBar = findViewById(R.id.kiosk_top_bar)
         kioskPlayPause = findViewById(R.id.kiosk_play_pause)
+        kioskRepeat = findViewById(R.id.kiosk_repeat)
+        kioskRepeat.setOnClickListener {
+            getPlayer()?.let { player ->
+                player.repeatMode = when (player.repeatMode) {
+                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                    else -> Player.REPEAT_MODE_OFF
+                }
+                updateKioskRepeatStatus()
+            }
+        }
+        findViewById<ImageButton>(R.id.kiosk_sort).setOnClickListener { anchor ->
+            val fragment = supportFragmentManager.fragments
+                .filterIsInstance<GeneralSubFragment>()
+                .lastOrNull { it.isVisible }
+            if (fragment?.showKioskAlbumSort(anchor) != true) {
+                Toast.makeText(this, R.string.kiosk_sort_album_only, Toast.LENGTH_SHORT).show()
+            }
+        }
         kioskBluetooth = findViewById(R.id.kiosk_bluetooth)
         findViewById<ImageButton>(R.id.kiosk_home).setOnClickListener {
             navigateToAlbumHome()
@@ -307,6 +327,9 @@ class MainActivity : BaseActivity() {
                 } else if (player.mediaItemCount > 0) {
                     if (player.playbackState == Player.STATE_IDLE) player.prepare()
                     player.play()
+                } else {
+                    supportFragmentManager.fragments.filterIsInstance<GeneralSubFragment>()
+                        .lastOrNull { it.isVisible }?.playKioskAlbumFromStart()
                 }
             }
         }
@@ -337,11 +360,13 @@ class MainActivity : BaseActivity() {
                 override fun onIsPlayingChanged(isPlaying: Boolean) = updateKioskPlaybackStatus()
                 override fun onPlaybackStateChanged(playbackState: Int) = updateKioskPlaybackStatus()
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updateKioskPlaybackStatus()
+                override fun onRepeatModeChanged(repeatMode: Int) = updateKioskRepeatStatus()
             }
         ) {
             updateKioskPlaybackStatus()
         }
         updateKioskPlaybackStatus()
+        updateKioskRepeatStatus()
         updateKioskBluetoothStatus()
     }
 
@@ -354,7 +379,28 @@ class MainActivity : BaseActivity() {
         kioskPlayPause.contentDescription = getString(
             if (playing) R.string.kiosk_pause else R.string.kiosk_play
         )
-        kioskPlayPause.isEnabled = (getPlayer()?.mediaItemCount ?: 0) > 0
+        kioskPlayPause.imageTintList = ColorStateList.valueOf(
+            if (playing) Color.rgb(32, 155, 79) else Color.rgb(211, 47, 47)
+        )
+        // Even when the queue is empty, the user may start the currently opened album.
+        kioskPlayPause.isEnabled = true
+    }
+
+    private fun updateKioskRepeatStatus() {
+        if (!::kioskRepeat.isInitialized) return
+        val mode = getPlayer()?.repeatMode ?: Player.REPEAT_MODE_OFF
+        kioskRepeat.setImageResource(
+            if (mode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat
+        )
+        kioskRepeat.imageTintList = ColorStateList.valueOf(
+            if (mode == Player.REPEAT_MODE_OFF) Color.rgb(105, 105, 105)
+            else Color.rgb(0, 110, 150)
+        )
+        kioskRepeat.contentDescription = getString(when (mode) {
+            Player.REPEAT_MODE_ALL -> R.string.kiosk_repeat_all
+            Player.REPEAT_MODE_ONE -> R.string.kiosk_repeat_one
+            else -> R.string.kiosk_repeat_off
+        })
     }
 
     private fun updateKioskBluetoothStatus() {
@@ -369,7 +415,7 @@ class MainActivity : BaseActivity() {
                      it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
         }
         kioskBluetooth.imageTintList = ColorStateList.valueOf(
-            if (connected) Color.rgb(32, 155, 79) else Color.rgb(88, 88, 88)
+            if (connected) Color.rgb(32, 155, 79) else Color.rgb(211, 47, 47)
         )
         kioskBluetooth.contentDescription = getString(
             if (connected) R.string.kiosk_bluetooth_on else R.string.kiosk_bluetooth_off

@@ -31,11 +31,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.R
 import org.akanework.gramophone.custom.EmojiDisplay
+import org.akanework.gramophone.logic.setMediaItemsWithTitle
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
 import org.akanework.gramophone.logic.ui.MyRecyclerView
 import org.akanework.gramophone.logic.utils.flows.PauseManagingSharedFlow.Companion.sharePauseableIn
@@ -55,6 +57,33 @@ import uk.akane.libphonograph.items.Playlist
  * @author AkaneTan, nift4
  */
 class GeneralSubFragment : BaseFragment(true) {
+    private var kioskAlbumAdapter: SongAdapter? = null
+
+    /** Opens the original sorter from the fixed kiosk bar, only for album details. */
+    fun showKioskAlbumSort(anchor: View): Boolean {
+        val albumAdapter = kioskAlbumAdapter ?: return false
+        albumAdapter.decorAdapter.showKioskSortMenu(anchor)
+        return true
+    }
+
+    /** Start the currently opened album when the global player queue is still empty. */
+    fun playKioskAlbumFromStart(): Boolean {
+        val albumAdapter = kioskAlbumAdapter ?: return false
+        val songs = albumAdapter.getSongList()
+        if (songs.isEmpty()) return false
+        val player = mainActivity.getPlayer() ?: return false
+        val title = kotlinx.coroutines.runBlocking { albumAdapter.queueTitle?.first() } ?: ""
+        player.setMediaItemsWithTitle(songs, title = title, shuffleEnabled = false)
+        player.prepare()
+        player.play()
+        return true
+    }
+
+    override fun onDestroyView() {
+        kioskAlbumAdapter = null
+        super.onDestroyView()
+    }
+
     companion object {
         private const val TAG = "GeneralSubFragment"
     }
@@ -180,6 +209,8 @@ class GeneralSubFragment : BaseFragment(true) {
                 rawOrderExposed = rawOrderExposed,
                 isSubFragment = itemType
             )
+
+        kioskAlbumAdapter = if (itemType == R.id.album) songAdapter else null
 
         recyclerView.enableEdgeToEdgePaddingListener()
         recyclerView.setAppBar(appBarLayout)
