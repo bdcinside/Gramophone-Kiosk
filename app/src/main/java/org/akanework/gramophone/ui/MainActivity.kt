@@ -77,6 +77,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.Log
 import androidx.media3.session.DefaultMediaNotificationProvider
 import coil3.imageLoader
+import coil3.load
+import coil3.dispose
+import coil3.request.error
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -150,6 +153,8 @@ class MainActivity : BaseActivity() {
     // Persistent controls sit on top of all navigation fragments and the full player.
     private lateinit var kioskTopBar: View
     private lateinit var kioskPlayPause: ImageButton
+    private lateinit var kioskNowPlayingCover: ImageButton
+    private var kioskArtworkMediaId: String? = null
     private lateinit var kioskRepeat: ImageButton
     private lateinit var kioskBluetooth: ImageView
     private val kioskAudioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
@@ -297,6 +302,12 @@ class MainActivity : BaseActivity() {
     private fun configureKioskTopBar() {
         kioskTopBar = findViewById(R.id.kiosk_top_bar)
         kioskPlayPause = findViewById(R.id.kiosk_play_pause)
+        kioskNowPlayingCover = findViewById(R.id.kiosk_now_playing_cover)
+        kioskNowPlayingCover.setOnClickListener {
+            if (getPlayer()?.currentMediaItem != null) {
+                playerBottomSheet.open()
+            }
+        }
         kioskRepeat = findViewById(R.id.kiosk_repeat)
         kioskRepeat.setOnClickListener {
             getPlayer()?.let { player ->
@@ -366,13 +377,17 @@ class MainActivity : BaseActivity() {
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) = updateKioskPlaybackStatus()
                 override fun onPlaybackStateChanged(playbackState: Int) = updateKioskPlaybackStatus()
-                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updateKioskPlaybackStatus()
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    updateKioskPlaybackStatus()
+                    updateKioskCurrentArtwork(mediaItem)
+                }
                 override fun onRepeatModeChanged(repeatMode: Int) = updateKioskRepeatStatus()
             }
         ) {
             updateKioskPlaybackStatus()
         }
         updateKioskPlaybackStatus()
+        updateKioskCurrentArtwork(getPlayer()?.currentMediaItem)
         updateKioskRepeatStatus()
         updateKioskBluetoothStatus()
     }
@@ -391,6 +406,24 @@ class MainActivity : BaseActivity() {
         )
         // Even when the queue is empty, the user may start the currently opened album.
         kioskPlayPause.isEnabled = true
+    }
+
+    /** Display the actual current song artwork, independent of the browsed album. */
+    private fun updateKioskCurrentArtwork(item: MediaItem?) {
+        if (!::kioskNowPlayingCover.isInitialized) return
+        val visible = item != null
+        kioskNowPlayingCover.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) {
+            kioskArtworkMediaId = null
+            kioskNowPlayingCover.dispose()
+            kioskNowPlayingCover.setImageResource(R.drawable.ic_default_cover)
+            return
+        }
+        if (kioskArtworkMediaId == item.mediaId) return
+        kioskArtworkMediaId = item.mediaId
+        kioskNowPlayingCover.load(item.mediaMetadata.artworkUri) {
+            error(R.drawable.ic_default_cover)
+        }
     }
 
     private fun updateKioskRepeatStatus() {
