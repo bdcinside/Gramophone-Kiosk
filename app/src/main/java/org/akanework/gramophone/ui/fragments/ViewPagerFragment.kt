@@ -87,6 +87,15 @@ class ViewPagerFragment : BaseFragment(true) {
     private lateinit var viewPager2: ViewPager2
     private lateinit var adapter: ViewPager2Adapter
 
+    /** Exposes the current library tab's original sort popup for the bottom bar. */
+    fun showKioskSort(anchor: View): Boolean {
+        if (!::adapter.isInitialized || !::viewPager2.isInitialized) return false
+        val current = childFragmentManager.findFragmentByTag(
+            "f${adapter.getItemId(viewPager2.currentItem)}"
+        ) as? AdapterFragment ?: return false
+        return current.showKioskSort(anchor)
+    }
+
     /** Always return the child to the top-level Albums tab, without stopping playback. */
     fun showAlbumsHome() {
         if (!::adapter.isInitialized || !::viewPager2.isInitialized) return
