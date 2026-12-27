@@ -154,7 +154,8 @@ class PreviewBottomSheet(
             }
             bottomSheetPreviewTitle.text = EmojiDisplay.display(context, mediaItem?.mediaMetadata?.title)
             bottomSheetPreviewSubtitle.text = EmojiDisplay.display(
-                context, mediaItem?.mediaMetadata?.artist ?: context.getString(R.string.unknown_artist)
+                context, mediaItem?.mediaMetadata?.albumTitle
+                    ?: context.getString(R.string.unknown_album)
             )
         } else {
             bottomSheetPreviewCover.dispose()
