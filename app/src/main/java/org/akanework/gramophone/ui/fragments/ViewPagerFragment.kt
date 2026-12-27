@@ -56,6 +56,7 @@ import org.akanework.gramophone.custom.HiddenAdminGate
 import org.akanework.gramophone.custom.EmojiDisplay
 import org.akanework.gramophone.custom.BluetoothVolumeSettings
 import org.akanework.gramophone.custom.BluetoothVolumeDialog
+import org.akanework.gramophone.ui.fragments.settings.BlacklistSettingsActivity
 import org.akanework.gramophone.logic.clone
 import org.akanework.gramophone.logic.enableEdgeToEdgePaddingListener
 import org.akanework.gramophone.logic.needsManualSnackBarInset
@@ -125,6 +126,7 @@ class ViewPagerFragment : BaseFragment(true) {
                     isChecked = EmojiDisplay.isEnabled(requireContext())
                 }
                 menu.add(0, BluetoothVolumeSettings.ADMIN_MENU_ID, 1, "🔊 Wiedergabelautstärke …")
+                menu.add(0, 0x7f0a7f11, 2, "📁 Musikordner auswählen …")
                 setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         EmojiDisplay.ADMIN_MENU_ID -> {
@@ -135,6 +137,11 @@ class ViewPagerFragment : BaseFragment(true) {
                         }
                         BluetoothVolumeSettings.ADMIN_MENU_ID -> {
                             BluetoothVolumeDialog.show(requireContext())
+                            true
+                        }
+                        0x7f0a7f11 -> {
+                            startActivity(Intent(requireContext(), BlacklistSettingsActivity::class.java)
+                                .putExtra("kiosk_start_whitelist", true))
                             true
                         }
                         else -> handleHomeMenuItemClick(item)
