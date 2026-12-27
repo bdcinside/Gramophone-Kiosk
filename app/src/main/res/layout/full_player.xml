@@ -17,7 +17,7 @@
         android:layout_marginTop="12dp"
         android:background="@drawable/rp_buttons"
         android:contentDescription="@string/expand_less"
-        app:icon="@drawable/ic_expand_more"
+        app:icon="@drawable/ic_arrow_back"
         app:iconGravity="textStart"
         app:iconPadding="0dp"
         app:iconSize="28dp"
