@@ -359,7 +359,7 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
     override fun getItemHeightFromZeroTo(to: Int): Int {
         return if (to > 0) {
             if (adapter is SongAdapter && adapter.isSubFragment == R.id.album)
-                (156f * context.resources.displayMetrics.density + 0.5f).toInt()
+                (56f * context.resources.displayMetrics.density + 0.5f).toInt()
             else dpHeight
         } else 0
     }
