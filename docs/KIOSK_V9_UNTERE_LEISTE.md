@@ -87,3 +87,7 @@ Die bisherige feste Bedienleiste oben verschwindet nach unten. Direkt über ihr 
 ## Nachträgliche Vereinfachung
 
 Auf Nutzerwunsch wurde das Sortiersymbol aus der unteren Leiste entfernt und als Eintrag „↕ Sortierung / Reihenfolge …“ in das PIN-geschützte Administrationsmenü verlagert. So bleiben unten nur Home, Play/Pause, Repeat, Bluetooth sowie das kleine anklickbare Cover des laufenden Titels. Diese Änderung betrifft die Oberfläche, nicht die gespeicherte Reihenfolge oder die Musikdateien.
+
+## Finale Reihenfolge der unteren Leiste
+
+**Home → Cover des aktuellen Titels → Play/Pause → Bluetooth.** Es gibt nur diese vier Elemente, keine Repeat- oder Sortier-Schaltfläche am unteren Bildschirmrand. Das Cover öffnet bei Antippen den großen Player; es wird bei leerer Wiedergabeliste ausgeblendet. Sortieren und Wiederholen bleiben im PIN-geschützten Administrationsmenü verfügbar. Die Farblogik für Play und Bluetooth bleibt rot/grün.
