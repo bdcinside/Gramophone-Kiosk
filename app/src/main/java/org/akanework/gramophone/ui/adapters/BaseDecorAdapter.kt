@@ -74,8 +74,18 @@ open class BaseDecorAdapter<T : AdapterFragment.BaseInterface<*>>(
                 goToPlayingSong()
             }
         }
+        // In the kiosk album grid and its song list, action buttons live in the
+        // permanent bar; only the item counter remains in the middle.
+        val isKioskAlbumHeader = adapter is AlbumAdapter ||
+            (adapter is SongAdapter && adapter.isSubFragment == R.id.album)
+        if (isKioskAlbumHeader) {
+            holder.playAll.visibility = View.GONE
+            holder.shuffleAll.visibility = View.GONE
+        }
         holder.sortButton.visibility =
-            if (adapter.sortType.value != Sorter.Type.None || adapter.canChangeLayout) View.VISIBLE else View.GONE
+            if (!isKioskAlbumHeader &&
+                (adapter.sortType.value != Sorter.Type.None || adapter.canChangeLayout))
+                View.VISIBLE else View.GONE
         holder.sortButton.setOnClickListener { view -> showKioskSortMenu(view) }
         holder.playAll.setOnClickListener {
             if (adapter is SongAdapter) {
