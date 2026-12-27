@@ -77,6 +77,16 @@ class PreviewBottomSheet(
         bottomSheetPreviewSubtitle = findViewById(R.id.preview_artist_name)
         bottomSheetPreviewCover = findViewById(R.id.preview_album_cover)
         seekBar = findViewById(R.id.preview_seek)
+        // Use the same squiggly progress rendering as Gramophone's full player.
+        // Retain a standard SeekBar so dragging continues to seek within the track.
+        seekBar.progressDrawable = SquigglyProgress().apply {
+            waveLength = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_wavelength).toFloat()
+            lineAmplitude = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_amplitude).toFloat()
+            phaseSpeed = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_phase).toFloat()
+            strokeWidth = resources.getDimensionPixelSize(R.dimen.media_seekbar_progress_stroke_width).toFloat()
+            transitionEnabled = true
+            animate = false
+        }
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onStartTrackingTouch(bar: SeekBar) {
                 isUserSeeking = true
