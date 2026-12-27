@@ -79,6 +79,7 @@ import org.nift4.mediastorecompat.MediaStoreCompat
 class ViewPagerFragment : BaseFragment(true) {
     private companion object {
         const val KIOSK_FOLDERS_MENU_ID = 0x70000012
+        const val KIOSK_SORT_MENU_ID = 0x70000013
     }
 
     lateinit var appBarLayout: AppBarLayout
@@ -140,6 +141,7 @@ class ViewPagerFragment : BaseFragment(true) {
                 }
                 menu.add(0, BluetoothVolumeSettings.ADMIN_MENU_ID, 1, "🔊 Wiedergabelautstärke …")
                 menu.add(0, KIOSK_FOLDERS_MENU_ID, 2, "📁 Musikordner auswählen …")
+                menu.add(0, KIOSK_SORT_MENU_ID, 3, "↕ Sortierung / Reihenfolge …")
                 setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         EmojiDisplay.ADMIN_MENU_ID -> {
@@ -150,6 +152,12 @@ class ViewPagerFragment : BaseFragment(true) {
                         }
                         BluetoothVolumeSettings.ADMIN_MENU_ID -> {
                             BluetoothVolumeDialog.show(requireContext())
+                            true
+                        }
+                        KIOSK_SORT_MENU_ID -> {
+                            if (!(requireActivity() as MainActivity).showKioskSortFromMenu(topAppBar)) {
+                                Toast.makeText(requireContext(), R.string.kiosk_sort_album_only, Toast.LENGTH_SHORT).show()
+                            }
                             true
                         }
                         KIOSK_FOLDERS_MENU_ID -> {
