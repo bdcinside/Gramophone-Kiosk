@@ -420,6 +420,10 @@ class MainActivity : BaseActivity() {
                     (it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
                      it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
         }
+        kioskBluetooth.setImageResource(
+            if (connected) R.drawable.ic_kiosk_bluetooth_connected
+            else R.drawable.ic_kiosk_bluetooth
+        )
         kioskBluetooth.imageTintList = ColorStateList.valueOf(
             if (connected) Color.rgb(32, 155, 79) else Color.rgb(211, 47, 47)
         )
