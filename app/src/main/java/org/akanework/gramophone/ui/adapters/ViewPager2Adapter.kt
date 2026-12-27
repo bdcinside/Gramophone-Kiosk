@@ -49,7 +49,9 @@ class ViewPager2Adapter(
     SharedPreferences.OnSharedPreferenceChangeListener, DefaultLifecycleObserver {
 
     private val prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
-    private var tabs = mapSettingToTabList(prefs.getStringStrict("tabs", "")!!)
+    // Kiosk edition: the Albums page is the only browsable start page.
+    // Keep the existing tab preference untouched for compatibility with Gramophone.
+    private var tabs: List<Tab?> = listOf(Tab.Albums, null)
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(this)
@@ -60,25 +62,8 @@ class ViewPager2Adapter(
         prefs.unregisterOnSharedPreferenceChangeListener(this)
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (key != "tabs") return
-        val currentItemId = tabs[viewPager2.currentItem]
-        tabs = mapSettingToTabList(prefs.getStringStrict("tabs", "")!!)
-        viewPager2.adapter!!.notifyDataSetChanged()
-        if (tabs.contains(currentItemId)) {
-            val newPosition = tabs.indexOfFirst { it == currentItemId }
-            viewPager2.setCurrentItem(newPosition, false)
-        }
-
-        val tabLayout = (context as? MainActivity)?.findViewById<TabLayout>(R.id.tab_layout)
-        if (getItemCount() < 2) {
-            tabLayout?.visibility = View.GONE
-            viewPager2.isUserInputEnabled = false
-        } else {
-            tabLayout?.visibility = View.VISIBLE
-            viewPager2.isUserInputEnabled = true
-        }
+        // Ignore the upstream tab list setting: the kiosk exposes only Albums.
     }
 
     fun getLabelResId(position: Int) = tabs[position]!!.label
