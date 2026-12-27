@@ -72,10 +72,25 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_play_arrow_filled" />
 
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+        <ImageButton
+            android:id="@+id/kiosk_repeat"
+            android:layout_width="52dp"
+            android:layout_height="56dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/kiosk_repeat_off"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_repeat" />
+
+        <ImageButton
+            android:id="@+id/kiosk_sort"
+            android:layout_width="52dp"
+            android:layout_height="56dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/sort"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_sort" />
 
         <ImageView
             android:id="@+id/kiosk_bluetooth"
