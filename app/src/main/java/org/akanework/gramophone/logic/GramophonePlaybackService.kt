@@ -1578,7 +1578,11 @@ class GramophonePlaybackService : MediaLibraryService(), MediaSessionService.Lis
         eventTime: AnalyticsListener.EventTime,
         playbackParameters: PlaybackParameters
     ) {
-        scheduleSendingLyrics(false) // if speed changes
+        // Kiosk mode: playback must always remain at normal speed and pitch.
+        if (playbackParameters.speed != 1f || playbackParameters.pitch != 1f) {
+            endedWorkaroundPlayer?.setPlaybackParameters(PlaybackParameters(1f, 1f))
+        }
+        scheduleSendingLyrics(false)
     }
 
     override fun onPlayerError(error: PlaybackException) {

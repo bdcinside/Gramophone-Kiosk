@@ -32,4 +32,60 @@
         app:shapeAppearance="@style/BottomPlayerCornerShape"
         tools:behavior_peekHeight="1000dp" />
 
+    <!-- Persistent child-friendly controls; sits above the player sheet. -->
+    <LinearLayout
+        android:id="@+id/kiosk_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="?attr/colorSurface"
+        android:elevation="28dp"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <ImageButton
+            android:id="@+id/kiosk_home"
+            android:tint="?attr/colorOnSurface"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/kiosk_home"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_kiosk_home" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/kiosk_play_pause"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/kiosk_play"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_play_arrow_filled" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/kiosk_bluetooth"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/kiosk_bluetooth_off"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_kiosk_bluetooth" />
+
+    </LinearLayout>
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

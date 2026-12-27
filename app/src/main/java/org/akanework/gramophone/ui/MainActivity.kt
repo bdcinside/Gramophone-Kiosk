@@ -21,6 +21,11 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.app.SearchManager
+import android.content.Context
+import android.content.res.ColorStateList
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.app.assist.AssistContent
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -42,6 +47,12 @@ import android.view.Choreographer
 import android.view.SearchEvent
 import android.view.KeyEvent
 import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.media3.common.Player
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -135,6 +146,20 @@ class MainActivity : BaseActivity() {
     val controllerViewModel: MediaControllerViewModel by viewModels()
     val startingActivity =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+
+    // Persistent controls sit on top of all navigation fragments and the full player.
+    private lateinit var kioskTopBar: View
+    private lateinit var kioskPlayPause: ImageButton
+    private lateinit var kioskBluetooth: ImageView
+    private val kioskAudioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    private val kioskDeviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
+            updateKioskBluetoothStatus()
+        }
+        override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
+            updateKioskBluetoothStatus()
+        }
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val reportFullyDrawnRunnable = Runnable { if (!ready) reportFullyDrawn() }
@@ -238,6 +263,7 @@ class MainActivity : BaseActivity() {
             })
         }
         playerBottomSheet = findViewById(R.id.player_layout)
+        configureKioskTopBar()
 
         // Check all permissions.
         if (!hasAudioPermission()) {
@@ -265,6 +291,110 @@ class MainActivity : BaseActivity() {
         // (this will happen on activity recreation with non-empty fragment backstack)
         if (supportFragmentManager.findFragmentById(R.id.fragment_viewpager) !is ViewPagerFragment)
             handler.post { maybeReportFullyDrawn() }
+    }
+
+    private fun configureKioskTopBar() {
+        kioskTopBar = findViewById(R.id.kiosk_top_bar)
+        kioskPlayPause = findViewById(R.id.kiosk_play_pause)
+        kioskBluetooth = findViewById(R.id.kiosk_bluetooth)
+        findViewById<ImageButton>(R.id.kiosk_home).setOnClickListener {
+            navigateToAlbumHome()
+        }
+        kioskPlayPause.setOnClickListener {
+            getPlayer()?.let { player ->
+                if (player.isPlaying) {
+                    player.pause()
+                } else if (player.mediaItemCount > 0) {
+                    if (player.playbackState == Player.STATE_IDLE) player.prepare()
+                    player.play()
+                }
+            }
+        }
+
+        // Edge-to-edge: reserve the *measured* toolbar, including system status-bar inset,
+        // for both navigation fragments and the sliding player.
+        ViewCompat.setOnApplyWindowInsetsListener(kioskTopBar) { view, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            if (view.paddingTop != top) view.setPadding(view.paddingLeft, top, view.paddingRight, view.paddingBottom)
+            insets
+        }
+        kioskTopBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val requiredTop = kioskTopBar.height
+            for (id in intArrayOf(R.id.container, R.id.player_layout)) {
+                val child = findViewById<View>(id)
+                val params = child.layoutParams as? ViewGroup.MarginLayoutParams ?: continue
+                if (params.topMargin != requiredTop) {
+                    params.topMargin = requiredTop
+                    child.layoutParams = params
+                }
+            }
+        }
+        ViewCompat.requestApplyInsets(kioskTopBar)
+
+        controllerViewModel.addRecreationalPlayerListener(
+            lifecycle,
+            object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) = updateKioskPlaybackStatus()
+                override fun onPlaybackStateChanged(playbackState: Int) = updateKioskPlaybackStatus()
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updateKioskPlaybackStatus()
+            }
+        ) {
+            updateKioskPlaybackStatus()
+        }
+        updateKioskPlaybackStatus()
+        updateKioskBluetoothStatus()
+    }
+
+    private fun updateKioskPlaybackStatus() {
+        if (!::kioskPlayPause.isInitialized) return
+        val playing = getPlayer()?.isPlaying == true
+        kioskPlayPause.setImageResource(
+            if (playing) R.drawable.ic_pause_filled else R.drawable.ic_play_arrow_filled
+        )
+        kioskPlayPause.contentDescription = getString(
+            if (playing) R.string.kiosk_pause else R.string.kiosk_play
+        )
+        kioskPlayPause.isEnabled = (getPlayer()?.mediaItemCount ?: 0) > 0
+    }
+
+    private fun updateKioskBluetoothStatus() {
+        if (!::kioskBluetooth.isInitialized) return
+        // getDevices() reports connected *audio* endpoints even when not currently selected.
+        val connected = kioskAudioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                it.type == AudioDeviceInfo.TYPE_HEARING_AID ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    (it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                     it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
+        }
+        kioskBluetooth.imageTintList = ColorStateList.valueOf(
+            if (connected) Color.rgb(32, 155, 79) else Color.rgb(88, 88, 88)
+        )
+        kioskBluetooth.contentDescription = getString(
+            if (connected) R.string.kiosk_bluetooth_on else R.string.kiosk_bluetooth_off
+        )
+    }
+
+    private fun navigateToAlbumHome() {
+        // Keep music playing. Only dismiss UI layers and go to the album library tab.
+        playerBottomSheet.fullPlayer.minimize?.invoke()
+        supportFragmentManager.popBackStackImmediate(
+            null, FragmentManager.POP_BACK_STACK_INCLUSIVE
+        )
+        (supportFragmentManager.findFragmentById(R.id.container) as? ViewPagerFragment)
+            ?.showAlbumsHome()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        kioskAudioManager.registerAudioDeviceCallback(kioskDeviceCallback, handler)
+        updateKioskBluetoothStatus()
+    }
+
+    override fun onStop() {
+        kioskAudioManager.unregisterAudioDeviceCallback(kioskDeviceCallback)
+        super.onStop()
     }
 
     @OptIn(FlowPreview::class, InternalCoroutinesApi::class)

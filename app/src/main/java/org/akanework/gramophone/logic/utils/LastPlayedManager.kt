@@ -195,10 +195,8 @@ class LastPlayedManager(
                 val repeatMode = prefs.getInt("repeat_mode", Player.REPEAT_MODE_OFF)
                 val shuffleModeEnabled = prefs.getBoolean("shuffle", false)
                 val ended = prefs.getBoolean("ended", false)
-                val playbackParameters = PlaybackParameters(
-                    prefs.getFloat("speed", 1f),
-                    prefs.getFloat("pitch", 1f)
-                )
+                // Kiosk: always restore songs at normal speed and pitch.
+                val playbackParameters = PlaybackParameters(1f, 1f)
                 val data = MediaItemsWithStartPosition(
                     PrefsListUtils.parse(lastPlayedLst, lastPlayedGrp)
                         .map {

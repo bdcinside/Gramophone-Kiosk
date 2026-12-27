@@ -82,6 +82,17 @@ class ViewPagerFragment : BaseFragment(true) {
     private lateinit var viewPager2: ViewPager2
     private lateinit var adapter: ViewPager2Adapter
 
+    /** Always return the child to the top-level Albums tab, without stopping playback. */
+    fun showAlbumsHome() {
+        if (!::adapter.isInitialized || !::viewPager2.isInitialized) return
+        val position = (0 until adapter.itemCount).firstOrNull {
+            adapter.getLabelResId(it) == R.string.category_albums
+        } ?: return
+        viewPager2.setCurrentItem(position, false)
+        val current = childFragmentManager.findFragmentByTag("f${adapter.getItemId(position)}")
+        (current as? AdapterFragment)?.onTabReselected()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
