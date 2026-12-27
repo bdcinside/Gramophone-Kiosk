@@ -155,7 +155,6 @@ class MainActivity : BaseActivity() {
     private lateinit var kioskPlayPause: ImageButton
     private lateinit var kioskNowPlayingCover: ImageButton
     private var kioskArtworkMediaId: String? = null
-    private lateinit var kioskRepeat: ImageButton
     private lateinit var kioskBluetooth: ImageView
     private val kioskAudioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val kioskDeviceCallback = object : AudioDeviceCallback() {
@@ -308,17 +307,6 @@ class MainActivity : BaseActivity() {
                 playerBottomSheet.open()
             }
         }
-        kioskRepeat = findViewById(R.id.kiosk_repeat)
-        kioskRepeat.setOnClickListener {
-            getPlayer()?.let { player ->
-                player.repeatMode = when (player.repeatMode) {
-                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-                    else -> Player.REPEAT_MODE_OFF
-                }
-                updateKioskRepeatStatus()
-            }
-        }
         kioskBluetooth = findViewById(R.id.kiosk_bluetooth)
         findViewById<ImageButton>(R.id.kiosk_home).setOnClickListener {
             navigateToAlbumHome()
@@ -369,14 +357,12 @@ class MainActivity : BaseActivity() {
                     updateKioskPlaybackStatus()
                     updateKioskCurrentArtwork(mediaItem)
                 }
-                override fun onRepeatModeChanged(repeatMode: Int) = updateKioskRepeatStatus()
             }
         ) {
             updateKioskPlaybackStatus()
         }
         updateKioskPlaybackStatus()
         updateKioskCurrentArtwork(getPlayer()?.currentMediaItem)
-        updateKioskRepeatStatus()
         updateKioskBluetoothStatus()
     }
 
@@ -428,22 +414,19 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun updateKioskRepeatStatus() {
-        if (!::kioskRepeat.isInitialized) return
-        val mode = getPlayer()?.repeatMode ?: Player.REPEAT_MODE_OFF
-        kioskRepeat.setImageResource(
-            if (mode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat
-        )
-        kioskRepeat.imageTintList = ColorStateList.valueOf(
-            if (mode == Player.REPEAT_MODE_OFF) Color.rgb(105, 105, 105)
-            else Color.rgb(0, 110, 150)
-        )
-        kioskRepeat.contentDescription = getString(when (mode) {
-            Player.REPEAT_MODE_ALL -> R.string.kiosk_repeat_all
-            Player.REPEAT_MODE_ONE -> R.string.kiosk_repeat_one
-            else -> R.string.kiosk_repeat_off
-        })
+    /** Cycle repeat mode from the PIN-protected administration menu. */
+    fun cycleKioskRepeatMode(): Int {
+        val player = getPlayer() ?: return Player.REPEAT_MODE_OFF
+        player.repeatMode = when (player.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+        return player.repeatMode
     }
+
+    fun currentKioskRepeatMode(): Int =
+        getPlayer()?.repeatMode ?: Player.REPEAT_MODE_OFF
 
     private fun updateKioskBluetoothStatus() {
         if (!::kioskBluetooth.isInitialized) return
